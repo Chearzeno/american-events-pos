@@ -69,7 +69,7 @@ export default function App() {
     <div className="app">
       <div className="barra">
         <div>
-          <h1>{config.evento_nombre || 'American Events'}</h1>
+          <h1>{config.evento_nombre || 'American Events · 24/7 Security Arzeno'}</h1>
           <div className="sub">
             {new Date().toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             {config.organizador ? ` · ${config.organizador}` : ''}
@@ -127,16 +127,13 @@ function PantallaClave({ listo }) {
   return (
     <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <form onSubmit={entrar} className="tarjeta" style={{ width: 380, textAlign: 'center' }}>
-        <h1 style={{ fontSize: 24, marginBottom: 4 }}>AMERICAN EVENTS</h1>
+        <h1 style={{ fontSize: 19, marginBottom: 2 }}>AMERICAN EVENTS</h1>
+        <h1 style={{ fontSize: 19, marginBottom: 6 }}>24/7 SECURITY ARZENO</h1>
         <p style={{ color: 'var(--texto2)', fontSize: 13.5, marginBottom: 18 }}>Escribe la clave de acceso del evento</p>
         <input type="password" autoFocus placeholder="Clave de acceso" value={clave}
           onChange={e => setClave(e.target.value)} style={{ textAlign: 'center', fontSize: 18, marginBottom: 12 }} />
         {error && <div className="error-msg">{error}</div>}
         <button className="btn verde grande" style={{ width: '100%' }} type="submit">Entrar</button>
-        <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--borde)' }}>
-          <div style={{ fontSize: 11, color: 'var(--texto2)', letterSpacing: 2, marginBottom: 8 }}>ORGANIZADORES</div>
-          <b style={{ fontSize: 14 }}>AMERICAN EVENTS · 24/7 SECURITY ARZENO</b>
-        </div>
       </form>
     </div>
   )

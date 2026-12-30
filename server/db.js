@@ -135,11 +135,14 @@ CREATE INDEX IF NOT EXISTS idx_pagos_cuenta ON pagos(cuenta_id);
 CREATE INDEX IF NOT EXISTS idx_cuentas_mesa ON cuentas(mesa_id, estado);
   `);
   await pool.query(`INSERT INTO config (clave, valor) VALUES
-    ('evento_nombre', 'American Events'),
+    ('evento_nombre', 'American Events · 24/7 Security Arzeno'),
     ('organizador', ''),
     ('moneda', 'RD$'),
     ('ancho_recibo', '80')
     ON CONFLICT (clave) DO NOTHING`);
+  // migración: si quedó el nombre viejo por defecto, pasa a los dos organizadores 50/50
+  await pool.query(`UPDATE config SET valor = 'American Events · 24/7 Security Arzeno'
+    WHERE clave = 'evento_nombre' AND valor = 'American Events'`);
 }
 
 module.exports = { pool, q, uno, tx, init };

@@ -22,7 +22,8 @@ function reciboPDF(res, cuenta, config, tipo) {
   doc.pipe(res);
   const W = 227 - 24;
 
-  doc.font('Helvetica-Bold').fontSize(13).text((config.evento_nombre || 'AMERICAN EVENTS').toUpperCase(), { align: 'center' });
+  for (const n of (config.evento_nombre || 'AMERICAN EVENTS · 24/7 SECURITY ARZENO').split('·'))
+    doc.font('Helvetica-Bold').fontSize(11.5).text(n.trim().toUpperCase(), { align: 'center' });
   if (config.organizador) doc.font('Helvetica').fontSize(8).text(config.organizador, { align: 'center' });
   doc.font('Helvetica').fontSize(8).text(fechaHora(), { align: 'center' });
   doc.moveDown(0.4);
@@ -60,8 +61,6 @@ function reciboPDF(res, cuenta, config, tipo) {
   }
   linea(doc, W);
   doc.font('Helvetica').fontSize(8).text('¡Gracias por su visita!', { align: 'center' });
-  doc.fontSize(6.5).fillColor('#444444')
-    .text('Organizadores: American Events · 24/7 Security Arzeno', { align: 'center' });
   doc.end();
 }
 
@@ -89,14 +88,13 @@ function reportePDF(res, r, config) {
   const W = 612 - 110;
   const azul = '#1d4ed8', gris = '#555555';
 
-  doc.font('Helvetica-Bold').fontSize(20).fillColor('#111')
-    .text((config.evento_nombre || 'AMERICAN EVENTS').toUpperCase(), 55, 50);
+  doc.y = 46;
+  for (const n of (config.evento_nombre || 'AMERICAN EVENTS · 24/7 SECURITY ARZENO').split('·'))
+    doc.font('Helvetica-Bold').fontSize(15).fillColor('#111').text(n.trim().toUpperCase(), 55, doc.y);
   doc.font('Helvetica').fontSize(10).fillColor(gris)
-    .text(`Informe del evento · ${fechaHora()}${config.organizador ? ' · ' + config.organizador : ''}`, 55, doc.y + 2);
-  doc.font('Helvetica').fontSize(9).fillColor(gris)
-    .text('Organizadores: American Events · 24/7 Security Arzeno', 55, doc.y + 4);
+    .text(`Informe del evento · ${fechaHora()}${config.organizador ? ' · ' + config.organizador : ''}`, 55, doc.y + 4);
   doc.x = 55; doc.y = 118;
-  doc.moveDown(0.4);
+  doc.moveDown(0.2);
 
   // Indicadores principales (anulaciones puede llegar como lista o como resumen {n,t})
   const anul = Array.isArray(r.anulaciones)

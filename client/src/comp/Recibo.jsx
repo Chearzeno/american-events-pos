@@ -25,7 +25,9 @@ export default function Recibo({ tipo, cuenta, config, pagoReciente, alTerminar 
   return (
     <div className="solo-imprimir">
       <div className="recibo">
-        <div className="centro" style={{ fontWeight: 700, fontSize: 13 }}>{config.evento_nombre || 'EVENTO'}</div>
+        {(config.evento_nombre || 'EVENTO').split('·').map((n, i) => (
+          <div key={i} className="centro" style={{ fontWeight: 700, fontSize: 12.5 }}>{n.trim().toUpperCase()}</div>
+        ))}
         {config.organizador && <div className="centro">{config.organizador}</div>}
         <div className="centro">{new Date().toLocaleDateString('es-DO')} · {horaLocal(new Date().toISOString())}</div>
         <div className="sep" />
@@ -69,7 +71,6 @@ export default function Recibo({ tipo, cuenta, config, pagoReciente, alTerminar 
         </>}
         <div className="sep" />
         <div className="centro">¡Gracias por su visita!</div>
-        <div className="centro" style={{ fontSize: 9 }}>Organizadores: American Events · 24/7 Security Arzeno</div>
       </div>
     </div>
   )
