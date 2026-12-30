@@ -69,8 +69,7 @@ export default function Recibo({ tipo, cuenta, config, pagoReciente, alTerminar 
         </>}
         <div className="sep" />
         <div className="centro">¡Gracias por su visita!</div>
-        <div className="centro" style={{ marginTop: 4 }}><img src="/logos/security.png" alt="" style={{ width: '10mm' }} /></div>
-        <div className="centro" style={{ fontSize: 9 }}>Anfitriones: American Events · 24/7 Security Arzeno</div>
+        <div className="centro" style={{ fontSize: 9 }}>Organizadores: American Events · 24/7 Security Arzeno</div>
       </div>
     </div>
   )

@@ -1,11 +1,5 @@
 // Generación de PDF (funciona sin internet): facturas, recibos e informe del evento
 const PDFDocument = require('pdfkit');
-const fs = require('fs');
-const path = require('path');
-const LOGO_AE = path.join(__dirname, 'logos', 'ae.png');
-const LOGO_SEC = path.join(__dirname, 'logos', 'security.png');
-const hayAE = fs.existsSync(LOGO_AE);
-const haySEC = fs.existsSync(LOGO_SEC);
 
 const RD = c => 'RD$' + ((c || 0) / 100).toLocaleString('es-DO', { minimumFractionDigits: 2 });
 const fechaHora = () => new Date().toLocaleString('es-DO', {
@@ -18,7 +12,7 @@ const hora = iso => new Date(iso).toLocaleTimeString('es-DO', { hour: 'numeric',
 function reciboPDF(res, cuenta, config, tipo) {
   const items = cuenta.items.filter(i => !i.anulado);
   const pagos = cuenta.pagos.filter(p => !p.anulado && p.estado_transf !== 'rechazada');
-  const alto = 300 + items.length * 14 + pagos.length * 14;
+  const alto = 250 + items.length * 14 + pagos.length * 14;
   const doc = new PDFDocument({ size: [227, Math.max(alto, 320)], margins: { top: 14, bottom: 14, left: 12, right: 12 } });
   const titulo = tipo === 'precuenta' ? 'PRE-CUENTA'
     : tipo === 'factura' ? 'FACTURA DE CONSUMO' : 'RECIBO DE PAGO';
@@ -66,9 +60,8 @@ function reciboPDF(res, cuenta, config, tipo) {
   }
   linea(doc, W);
   doc.font('Helvetica').fontSize(8).text('¡Gracias por su visita!', { align: 'center' });
-  if (haySEC) { doc.image(LOGO_SEC, (227 - 24) / 2, doc.y + 4, { width: 24 }); doc.y += 36; }
   doc.fontSize(6.5).fillColor('#444444')
-    .text('Anfitriones: American Events · 24/7 Security Arzeno', { align: 'center' });
+    .text('Organizadores: American Events · 24/7 Security Arzeno', { align: 'center' });
   doc.end();
 }
 
@@ -96,13 +89,12 @@ function reportePDF(res, r, config) {
   const W = 612 - 110;
   const azul = '#1d4ed8', gris = '#555555';
 
-  if (haySEC) doc.image(LOGO_SEC, 612 - 55 - 40, 44, { height: 48 });
   doc.font('Helvetica-Bold').fontSize(20).fillColor('#111')
     .text((config.evento_nombre || 'AMERICAN EVENTS').toUpperCase(), 55, 50);
   doc.font('Helvetica').fontSize(10).fillColor(gris)
     .text(`Informe del evento · ${fechaHora()}${config.organizador ? ' · ' + config.organizador : ''}`, 55, doc.y + 2);
   doc.font('Helvetica').fontSize(9).fillColor(gris)
-    .text('Anfitriones: American Events · 24/7 Security Arzeno', 55, doc.y + 4);
+    .text('Organizadores: American Events · 24/7 Security Arzeno', 55, doc.y + 4);
   doc.x = 55; doc.y = 118;
   doc.moveDown(0.4);
 

@@ -87,7 +87,6 @@ export default function App() {
           <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 15, color: 'var(--texto)' }}>
             {hora.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}
           </span>
-          <img src="/logos/security.png" alt="24/7 Security Arzeno" style={{ height: 40 }} />
         </div>
       </div>
       <div className="cuerpo">
@@ -135,13 +134,8 @@ function PantallaClave({ listo }) {
         {error && <div className="error-msg">{error}</div>}
         <button className="btn verde grande" style={{ width: '100%' }} type="submit">Entrar</button>
         <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--borde)' }}>
-          <div style={{ fontSize: 11, color: 'var(--texto2)', letterSpacing: 2, marginBottom: 10 }}>ANFITRIONES</div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-            <b style={{ fontSize: 14 }}>AMERICAN EVENTS</b>
-            <span style={{ color: 'var(--texto2)' }}>·</span>
-            <img src="/logos/security.png" alt="" style={{ height: 34 }} />
-            <b style={{ fontSize: 14 }}>24/7 SECURITY ARZENO</b>
-          </div>
+          <div style={{ fontSize: 11, color: 'var(--texto2)', letterSpacing: 2, marginBottom: 8 }}>ORGANIZADORES</div>
+          <b style={{ fontSize: 14 }}>AMERICAN EVENTS · 24/7 SECURITY ARZENO</b>
         </div>
       </form>
     </div>
