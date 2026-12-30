@@ -1,0 +1,26 @@
+# AMERICAN EVENTS POS — despliegue en Render con un clic (Blueprint)
+# En Render: New → Blueprint → elegir este repositorio → Apply.
+# Render pedirá el valor de CLAVE: esa será la clave para entrar al sistema.
+services:
+  - type: web
+    name: american-events-pos
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: american-events-db
+          property: connectionString
+      - key: CLAVE
+        sync: false
+
+databases:
+  - name: american-events-db
+    plan: free
+    region: virginia
+    databaseName: american_events
+    user: pos
