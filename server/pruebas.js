@@ -151,6 +151,13 @@ function prueba(nombre, cond, detalle = '') {
   // PRUEBA 14: operación sin internet — el servidor es local; se verifica que la app responde en localhost.
   prueba('14. Servidor local responde (funciona sin internet)', res.status === 200);
 
+  // PRUEBA 17: informes detallados disponibles
+  const inf = await api('/informes');
+  prueba('17. Informes detallados (por mesa, pagos, anulaciones...)',
+    inf.status === 200 && Array.isArray(inf.data.consumo_por_mesa) && Array.isArray(inf.data.pagos)
+    && Array.isArray(inf.data.anulaciones) && Array.isArray(inf.data.por_usuario)
+    && inf.data.consumo_por_mesa.length > 0);
+
   // PRUEBA 16: los PDF se generan (informe y factura)
   const pdfInforme = await fetch(BASE + '/reporte.pdf');
   const b1 = Buffer.from(await pdfInforme.arrayBuffer()).slice(0, 4).toString();

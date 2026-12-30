@@ -74,7 +74,7 @@ export default function Caja() {
       )}
 
       {transfs.length > 0 && (
-        <div className="tarjeta" style={{ marginBottom: 16 }}>
+        <div className="tarjeta scroll-x" style={{ marginBottom: 16 }}>
           <div className="titulo">Transferencias</div>
           <table>
             <thead><tr><th>Hora</th><th>Mesa</th><th>Banco / referencia</th><th className="num">Monto</th><th>Estado</th><th></th></tr></thead>
@@ -100,7 +100,7 @@ export default function Caja() {
       )}
 
       {caja.movimientos.length > 0 && (
-        <div className="tarjeta">
+        <div className="tarjeta scroll-x">
           <div className="titulo">Movimientos de caja</div>
           <table>
             <thead><tr><th>Hora</th><th>Tipo</th><th>Motivo</th><th className="num">Monto</th></tr></thead>

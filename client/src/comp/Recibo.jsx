@@ -5,9 +5,17 @@ import { RD, horaLocal } from '../api'
 // cuenta: detalle de la cuenta; pagoReciente: pagos del último cobro (opcional)
 export default function Recibo({ tipo, cuenta, config, pagoReciente, alTerminar }) {
   useEffect(() => {
-    document.documentElement.style.setProperty('--ancho-recibo', (config.ancho_recibo === '58' ? '48mm' : '72mm'))
+    // Ajusta la impresión al tipo de impresora elegido en Ajustes
+    const tipo = config.ancho_recibo || '80'
+    const ancho = tipo === '58' ? '48mm' : tipo === 'carta' ? '110mm' : '72mm'
+    document.documentElement.style.setProperty('--ancho-recibo', ancho)
+    const pagina = tipo === '58' ? '58mm auto' : tipo === '80' ? '80mm auto' : 'letter'
+    const margen = tipo === 'carta' ? '15mm' : '2mm'
+    const estilo = document.createElement('style')
+    estilo.textContent = `@media print { @page { size: ${pagina}; margin: ${margen}; } }`
+    document.head.appendChild(estilo)
     const t = setTimeout(() => { window.print(); alTerminar && alTerminar() }, 150)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(t); estilo.remove() }
   }, [])
 
   const items = cuenta.items.filter(i => !i.anulado)

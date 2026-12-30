@@ -502,6 +502,68 @@ app.get('/api/resumen', w(async (req, res) => {
   });
 }));
 
+// ---------- informes detallados ----------
+async function datosInformes() {
+  // Consumo por mesa (incluye cuentas cerradas)
+  const porMesa = await q(`
+    SELECT COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa') mesa,
+           COUNT(DISTINCT c.id)::int cuentas,
+           COALESCE(SUM(CASE WHEN i.anulado = 0 THEN i.total END),0)::int consumido,
+           COALESCE(SUM(CASE WHEN i.anulado = 0 THEN i.cantidad END),0)::int productos
+    FROM cuentas c
+    LEFT JOIN mesas m ON m.id = c.mesa_id
+    LEFT JOIN items i ON i.cuenta_id = c.id
+    GROUP BY COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa')
+    ORDER BY consumido DESC`);
+  const pagosPorCuenta = await q(`
+    SELECT c.id, COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa') mesa,
+           COALESCE(SUM(CASE WHEN p.anulado = 0 AND (p.estado_transf IS NULL OR p.estado_transf != 'rechazada') THEN p.monto END),0)::int pagado
+    FROM cuentas c LEFT JOIN mesas m ON m.id = c.mesa_id LEFT JOIN pagos p ON p.cuenta_id = c.id
+    GROUP BY c.id, m.nombre, c.nombre`);
+  const pagadoPorMesa = {};
+  for (const r of pagosPorCuenta) pagadoPorMesa[r.mesa] = (pagadoPorMesa[r.mesa] || 0) + r.pagado;
+  const consumoPorMesa = porMesa.map(r => ({
+    ...r, pagado: pagadoPorMesa[r.mesa] || 0, pendiente: r.consumido - (pagadoPorMesa[r.mesa] || 0),
+  }));
+  // Detalle mesa × producto
+  const detalleMesaProducto = await q(`
+    SELECT COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa') mesa,
+           i.nombre producto, SUM(i.cantidad)::int cantidad, SUM(i.total)::int total
+    FROM items i JOIN cuentas c ON c.id = i.cuenta_id LEFT JOIN mesas m ON m.id = c.mesa_id
+    WHERE i.anulado = 0
+    GROUP BY 1, i.nombre ORDER BY 1, total DESC`);
+  // Todos los pagos
+  const pagos = await q(`
+    SELECT p.id, p.creado_en, COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa') mesa,
+           p.metodo, p.monto, p.banco, p.referencia, p.estado_transf, p.usuario, p.anulado
+    FROM pagos p LEFT JOIN cuentas c ON c.id = p.cuenta_id LEFT JOIN mesas m ON m.id = c.mesa_id
+    ORDER BY p.id DESC`);
+  // Anulaciones
+  const anulaciones = await q(`
+    SELECT i.creado_en, COALESCE(m.nombre, c.nombre || ' #' || c.id, 'Venta directa') mesa,
+           i.nombre producto, i.cantidad, i.total, i.motivo_anulacion motivo, i.usuario
+    FROM items i JOIN cuentas c ON c.id = i.cuenta_id LEFT JOIN mesas m ON m.id = c.mesa_id
+    WHERE i.anulado = 1 ORDER BY i.id DESC`);
+  // Ventas por responsable (quién registró el pedido)
+  const porUsuario = await q(`
+    SELECT COALESCE(NULLIF(usuario, ''), 'Sin nombre') usuario,
+           SUM(cantidad)::int productos, SUM(total)::int total
+    FROM items WHERE anulado = 0 GROUP BY 1 ORDER BY total DESC`);
+  const porHora = await q(`SELECT substr(creado_en, 12, 2) hora, SUM(total)::int total, SUM(cantidad)::int productos
+    FROM items WHERE anulado = 0 GROUP BY hora ORDER BY hora`);
+  const porCategoria = await q(`
+    SELECT COALESCE(p.categoria,'Otros') categoria, SUM(i.cantidad)::int cantidad, SUM(i.total)::int total
+    FROM items i LEFT JOIN productos p ON p.id = i.producto_id
+    WHERE i.anulado = 0 GROUP BY 1 ORDER BY total DESC`);
+  return {
+    consumo_por_mesa: consumoPorMesa,
+    detalle_mesa_producto: detalleMesaProducto,
+    pagos, anulaciones, por_usuario: porUsuario, por_hora: porHora, por_categoria: porCategoria,
+  };
+}
+
+app.get('/api/informes', w(async (req, res) => res.json(await datosInformes())));
+
 app.get('/api/actividad', w(async (req, res) =>
   res.json(await q('SELECT * FROM auditoria ORDER BY id DESC LIMIT 60'))));
 
@@ -546,7 +608,8 @@ app.get('/api/reporte', w(async (req, res) => res.json(await datosReporte())));
 
 // Informe ejecutivo del evento en PDF
 app.get('/api/reporte.pdf', w(async (req, res) => {
-  reportePDF(res, await datosReporte(), await configObj());
+  const datos = { ...(await datosReporte()), ...(await datosInformes()) };
+  reportePDF(res, datos, await configObj());
 }));
 
 // Factura, recibo o pre-cuenta de una cuenta en PDF

@@ -93,7 +93,10 @@ function reportePDF(res, r, config) {
     .text(`Informe del evento · ${fechaHora()}${config.organizador ? ' · ' + config.organizador : ''}`);
   doc.moveDown(1);
 
-  // Indicadores principales
+  // Indicadores principales (anulaciones puede llegar como lista o como resumen {n,t})
+  const anul = Array.isArray(r.anulaciones)
+    ? { n: r.anulaciones.length, t: r.anulaciones.reduce((s, a) => s + a.total, 0) }
+    : (r.anulaciones || { n: 0, t: 0 });
   const kpis = [
     ['Total vendido', RD(r.total_vendido)],
     ['Total cobrado (confirmado)', RD(r.total_cobrado)],
@@ -102,7 +105,7 @@ function reportePDF(res, r, config) {
     ['Transferencias por verificar', RD(r.transf_pendientes)],
     ['Pendiente de cobro', RD(r.cuentas_pendientes.reduce((s, c) => s + c.saldo, 0))],
     ['Mesas atendidas', String(r.mesas_atendidas)],
-    ['Anulaciones', `${r.anulaciones.n} (${RD(r.anulaciones.t)})`],
+    ['Anulaciones', `${anul.n} (${RD(anul.t)})`],
   ];
   const colW = W / 2;
   let y0 = doc.y;
@@ -129,6 +132,32 @@ function reportePDF(res, r, config) {
     r.cajas.map(c => [c.responsable || '—', RD(c.efectivo_inicial),
       c.efectivo_contado != null ? RD(c.efectivo_contado) : '—',
       c.cerrada_en ? 'Cerrada' : 'Abierta']));
+
+  if (r.consumo_por_mesa && r.consumo_por_mesa.length) {
+    seccion(doc, 'Consumo por mesa', azul);
+    tabla(doc, W, ['Mesa', 'Cuentas', 'Consumido', 'Pagado', 'Pendiente'], [W - 300, 60, 80, 80, 80],
+      r.consumo_por_mesa.map(m => [m.mesa, String(m.cuentas), RD(m.consumido), RD(m.pagado), RD(m.pendiente)]));
+  }
+
+  if (r.pagos && r.pagos.length) {
+    seccion(doc, 'Pagos recibidos', azul);
+    tabla(doc, W, ['Hora', 'Mesa', 'Método', 'Estado', 'Monto'], [70, W - 310, 90, 70, 80],
+      r.pagos.filter(p => !p.anulado).map(p => [hora(p.creado_en), p.mesa || '—',
+        p.metodo === 'efectivo' ? 'Efectivo' : `Transf. ${p.banco || ''}`.trim(),
+        p.estado_transf ? p.estado_transf : 'ok', RD(p.monto)]));
+  }
+
+  if (r.anulaciones && r.anulaciones.length) {
+    seccion(doc, 'Anulaciones', azul);
+    tabla(doc, W, ['Hora', 'Mesa', 'Producto', 'Motivo', 'Valor'], [60, 90, W - 370, 140, 80],
+      r.anulaciones.map(a => [hora(a.creado_en), a.mesa, `${a.cantidad}x ${a.producto}`, a.motivo || '', RD(a.total)]));
+  }
+
+  if (r.por_usuario && r.por_usuario.length > 1) {
+    seccion(doc, 'Ventas por responsable', azul);
+    tabla(doc, W, ['Responsable', 'Productos', 'Total'], [W - 170, 80, 90],
+      r.por_usuario.map(u => [u.usuario, String(u.productos), RD(u.total)]));
+  }
 
   seccion(doc, 'Inventario', azul);
   tabla(doc, W, ['Producto', 'Inicial', 'Vendido', 'Quedan'], [W - 210, 70, 70, 70],

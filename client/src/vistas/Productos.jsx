@@ -24,7 +24,7 @@ export default function Productos() {
       </div>
       <Error msg={error} />
       {productos.length === 0 && <div className="aviso">Todavía no hay productos. Crea los primeros con <b>Nuevo producto</b> o pega tu lista con <b>Importar lista</b>.</div>}
-      <div className="tarjeta" style={{ padding: 0 }}>
+      <div className="tarjeta scroll-x" style={{ padding: 0 }}>
         <table>
           <thead><tr><th>Producto</th><th>Categoría</th><th className="num">Precio</th><th className="num">Inicial</th><th className="num">Quedan</th><th className="num">Vendidos</th><th></th></tr></thead>
           <tbody>

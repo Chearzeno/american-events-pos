@@ -11,6 +11,10 @@ export default function Mapa({ config, irAVender }) {
   const [editando, setEditando] = useState(false)
   const [sel, setSel] = useState(null)          // mesa seleccionada
   const [modalCrear, setModalCrear] = useState(false)
+  // Plano (mapa) o Lista (tarjetas, ideal en celular)
+  const [modo, setModo] = useState(() =>
+    localStorage.getItem('vista_mesas') || (window.innerWidth < 760 ? 'lista' : 'plano'))
+  const cambiarModo = m => { setModo(m); localStorage.setItem('vista_mesas', m) }
   const marco = useRef(null)
   const arrastre = useRef(null)
 
@@ -50,10 +54,16 @@ export default function Mapa({ config, irAVender }) {
       <div className="fila" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
         <div className="titulo" style={{ marginBottom: 0 }}>Mesas del evento</div>
         <div className="fila">
+          <div className="vista-toggle">
+            <button className={modo === 'plano' ? 'activo' : ''} onClick={() => cambiarModo('plano')}>Plano</button>
+            <button className={modo === 'lista' ? 'activo' : ''} onClick={() => cambiarModo('lista')}>Lista</button>
+          </div>
           <button className="btn gris" onClick={() => setModalCrear(true)}><Plus size={17} /> Agregar mesas</button>
-          <button className={`btn ${editando ? 'ambar' : 'gris'}`} onClick={() => setEditando(!editando)}>
-            <Move size={17} /> {editando ? 'Terminar de acomodar' : 'Acomodar plano'}
-          </button>
+          {modo === 'plano' && (
+            <button className={`btn ${editando ? 'ambar' : 'gris'}`} onClick={() => setEditando(!editando)}>
+              <Move size={17} /> {editando ? 'Terminar de acomodar' : 'Acomodar plano'}
+            </button>
+          )}
         </div>
       </div>
       <div className="leyenda">
@@ -77,7 +87,29 @@ export default function Mapa({ config, irAVender }) {
         </div>
       )}
 
-      <div className="mapa-marco" ref={marco}>
+      {modo === 'lista' && (
+        <div className="lista-mesas">
+          {mesas.length === 0 && (
+            <p style={{ color: 'var(--texto2)' }}>No hay mesas todavía. Pulsa <b>Agregar mesas</b>.</p>
+          )}
+          {mesas.map(m => (
+            <button key={m.id} className={`mesa-card ${m.estado}`} onClick={() => abrirMesa(m)}>
+              <div className="fila" style={{ justifyContent: 'space-between' }}>
+                <span className="nom">{m.nombre}</span>
+                <span className={`pill ${m.estado === 'disponible' ? 'p-verde' : m.estado === 'ocupada' ? 'p-azul' : m.estado === 'por_cobrar' ? 'p-ambar' : 'p-gris'}`}>{m.etiqueta}</span>
+              </div>
+              <div className="dato">{m.zona}{m.responsable ? ` · ${m.responsable}` : ''}</div>
+              {m.cuenta_id && (
+                <div className="monto" style={{ color: m.saldo > 0 ? 'var(--ambar)' : 'var(--esmeralda)' }}>
+                  {m.saldo > 0 ? `Debe ${RD(m.saldo)}` : 'Al día'}
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {modo === 'plano' && <div className="mapa-marco" ref={marco}>
         {mesas.length === 0 && (
           <div style={{ padding: 40, color: 'var(--texto2)', textAlign: 'center' }}>
             No hay mesas todavía. Pulsa <b>Agregar mesas</b> para crearlas
@@ -87,7 +119,7 @@ export default function Mapa({ config, irAVender }) {
         {mesas.map(m => (
           <div key={m.id}
             className={`mesa ${m.forma === 'circulo' ? 'circulo' : ''} ${m.estado}`}
-            style={{ left: m.x + '%', top: m.y + '%', cursor: editando ? 'grab' : 'pointer' }}
+            style={{ left: m.x + '%', top: m.y + '%', cursor: editando ? 'grab' : 'pointer', touchAction: editando ? 'none' : 'manipulation' }}
             onPointerDown={e => alBajar(e, m)}
             onClick={() => abrirMesa(m)}>
             <div className="nom">{m.nombre}</div>
@@ -100,7 +132,7 @@ export default function Mapa({ config, irAVender }) {
             </>}
           </div>
         ))}
-      </div>
+      </div>}
 
       {modalCrear && <ModalCrearMesas cerrar={() => { setModalCrear(false); cargar() }} />}
       {sel && <PanelMesa mesa={sel} config={config} mesas={mesas}

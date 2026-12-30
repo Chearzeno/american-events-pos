@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { LayoutGrid, ShoppingCart, Wallet, Package, BarChart3, Settings } from 'lucide-react'
+import { LayoutGrid, ShoppingCart, Wallet, Package, BarChart3, FileText, Settings } from 'lucide-react'
 import { api } from './api'
 import Mapa from './vistas/Mapa.jsx'
 import POS from './vistas/POS.jsx'
 import Caja from './vistas/Caja.jsx'
 import Productos from './vistas/Productos.jsx'
 import Resumen from './vistas/Resumen.jsx'
+import Informes from './vistas/Informes.jsx'
 import Config from './vistas/Config.jsx'
 
 const VISTAS = [
@@ -14,6 +15,7 @@ const VISTAS = [
   { id: 'caja', nombre: 'Caja', icono: Wallet },
   { id: 'productos', nombre: 'Productos', icono: Package },
   { id: 'resumen', nombre: 'Resumen', icono: BarChart3 },
+  { id: 'informes', nombre: 'Informes', icono: FileText },
   { id: 'config', nombre: 'Ajustes', icono: Settings },
 ]
 
@@ -22,7 +24,15 @@ export default function App() {
     const h = window.location.hash.replace('#', '')
     return VISTAS.some(v => v.id === h) ? h : 'mesas'
   })
-  useEffect(() => { window.location.hash = vista }, [vista])
+  useEffect(() => { if (window.location.hash !== '#' + vista) window.location.hash = vista }, [vista])
+  useEffect(() => {
+    const alCambiar = () => {
+      const h = window.location.hash.replace('#', '')
+      if (VISTAS.some(v => v.id === h)) setVista(h)
+    }
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
   const [config, setConfig] = useState({})
   const [hora, setHora] = useState(new Date())
   const [conectado, setConectado] = useState(true)
@@ -96,6 +106,7 @@ export default function App() {
           {vista === 'caja' && <Caja />}
           {vista === 'productos' && <Productos />}
           {vista === 'resumen' && <Resumen config={config} />}
+          {vista === 'informes' && <Informes />}
           {vista === 'config' && <Config config={config} recargar={cargarEstado} />}
         </div>
       </div>

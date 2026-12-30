@@ -44,10 +44,11 @@ export default function Config({ config, recargar }) {
           <input value={nombre} onChange={e => setNombre(e.target.value)} /></div>
         <div className="campo"><label>Organizador / establecimiento</label>
           <input value={organizador} onChange={e => setOrganizador(e.target.value)} /></div>
-        <div className="campo"><label>Ancho del papel de la impresora</label>
+        <div className="campo"><label>Impresora para recibos y facturas</label>
           <select value={ancho} onChange={e => setAncho(e.target.value)}>
-            <option value="80">80 mm (normal)</option>
-            <option value="58">58 mm (pequeño)</option>
+            <option value="80">Térmica 80 mm (la normal de punto de venta)</option>
+            <option value="58">Térmica 58 mm (pequeña)</option>
+            <option value="carta">Hoja normal (carta / A4)</option>
           </select></div>
         <div className="campo"><label>Tu nombre (queda registrado en cada operación)</label>
           <input value={usuario} onChange={e => setUsuario(e.target.value)} placeholder="Ej: Luis" /></div>

@@ -96,6 +96,12 @@ export default function POS({ config, mesaInicial, limpiarMesa }) {
         </div>
       </div>
 
+      {carrito.length > 0 && (
+        <button className="carrito-mini" onClick={() => document.querySelector('.carrito')?.scrollIntoView({ behavior: 'smooth' })}>
+          <span>{carrito.reduce((s, x) => s + x.cantidad, 0)} producto(s)</span>
+          <span>{RD(total)} — ver carrito ↓</span>
+        </button>
+      )}
       <div className="carrito">
         <div className="campo">
           <label>¿Para cuál mesa?</label>

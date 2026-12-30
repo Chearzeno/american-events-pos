@@ -35,6 +35,11 @@ Notas del plan gratis de Render:
   Las transferencias quedan "por verificar" hasta confirmarlas en **Caja**.
 - Venta en barra sin mesa: pestaña **Vender** → "Venta directa". Si queda sin cobrar,
   aparece en **Mesas → "Ventas directas con cuenta abierta"**.
+- En celular o tablet la app se adapta sola (menú abajo, botones grandes) y en **Mesas**
+  puedes cambiar entre **Plano** y **Lista** — la lista es lo más cómodo en el celular.
+- Pestaña **Informes**: consumo por mesa, detalle mesa y producto, pagos, anulaciones,
+  por responsable, por hora y por categoría — cada uno se baja en CSV, y el
+  **Informe completo PDF** los incluye todos.
 - **Factura PDF** y **Recibo PDF** en el panel de cada mesa: se abren en el navegador
   y se pueden mandar por WhatsApp. También hay impresión térmica (58/80 mm) con los
   botones Pre-cuenta y Copia.
